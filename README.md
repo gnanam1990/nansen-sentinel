@@ -3,7 +3,6 @@
 
 > Built for the **Nansen CLI Build Challenge 2026** — #NansenCLI @nansen_ai
 
-[![Demo](https://img.shields.io/badge/LIVE_DEMO-nansen--sentinel.vercel.app-00ff88?style=for-the-badge)](https://nansen-sentinel.vercel.app)
 [![CLI](https://img.shields.io/badge/Nansen_CLI-v1.12.0-00cc66?style=for-the-badge)](https://www.npmjs.com/package/nansen-cli)
 [![AI](https://img.shields.io/badge/Claude_AI-claude--sonnet--4-00e5ff?style=for-the-badge)](https://anthropic.com)
 
