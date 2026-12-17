@@ -36,6 +36,8 @@ describe('OPENUI REPORT tab (replay mode)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Is BTC leverage crowded?' }))
     const answer = await screen.findByTestId('ask-answer')
     await waitFor(() => expect(within(answer).getByLabelText('Perpetual positioning')).toBeTruthy())
+    // Actions work only once the validated program has arrived.
+    await screen.findByText(/Replay layout/)
     // Figures come from the host facts, formatted by code: funding 0.0042 -> 0.420%, long share 62%.
     expect(within(answer).getByText('0.420%')).toBeTruthy()
     expect(within(answer).getAllByText('62%').length).toBeGreaterThan(0)

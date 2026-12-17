@@ -77,7 +77,8 @@ export default function OpenUIReport({ onNavigate, askUrl = '/api/ask' }) {
       // A stream that closes without its final event must not hang the tab.
       if (!gotDone && !controller.signal.aborted) setError('The report was cut off. Try again.')
     } catch (e) {
-      if (controller.signal.aborted) return
+      // A reset after the final event must not hide a report that already arrived.
+      if (controller.signal.aborted || gotDone) return
       setError(e instanceof AskError && e.status === 429
         ? 'Too many questions. Wait a minute and ask again.'
         : 'Could not reach the Sentinel server. Is `npm run dev` running?')

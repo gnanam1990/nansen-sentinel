@@ -193,7 +193,8 @@ export function systemPrompt() {
 export function scrubQuestion(question) {
   return question
     .replace(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/g, '[email]')
-    .replace(/[\p{L}\p{N}_.-]+\.(eth|sol|base|lens|bnb|arb|crypto|nft)(?![\p{L}\p{N}])/giu, '[address]')
+    // A whole name-service token, whatever its script, marks or emoji; prose may follow without a space.
+    .replace(/[^\s.]+(?:\.[^\s.]+)*?\.(eth|sol|base|lens|bnb|arb|crypto|nft)(?![a-z0-9])/giu, '[address]')
     .replace(/\b0x[0-9a-f]+\b/gi, '[address]')
     // Any long run of letters and digits (EVM or Solana address, hex key, tx hash) is treated as private.
     .replace(/\b[0-9a-zA-Z]{26,}\b/g, '[address]')

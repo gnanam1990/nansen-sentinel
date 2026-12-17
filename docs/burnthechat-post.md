@@ -9,7 +9,9 @@
 
 ## What OpenUI does
 
-Sentinel's existing code computes the facts from its demo fixtures: smart money net flow, the token screener, perp positioning, a demo wallet profile and code-raised alerts. The model only sees ids for those facts. It picks and orders OpenUI components (FlowTile, TokenTable, PerpPanel, WalletProfile, AlertCard, CliLogLine). The browser fills in every number from the facts. The only action switches tabs. Nothing trades, swaps or signs.
+Sentinel's existing code computes the facts from its demo fixtures: smart money net flow, the token screener, perp positioning, a demo wallet profile and code-raised alerts. The model sees ids for those facts plus a little metadata (chain, flow direction, symbol, whether longs are crowded, alert kind), never amounts or wallet addresses. It picks and orders OpenUI components (FlowTile, TokenTable, PerpPanel, WalletProfile, AlertCard, CliLogLine). The browser fills in every number from the facts. The only action switches tabs. Nothing trades, swaps or signs.
+
+With no model key the app runs in replay mode: code picks a fixed screen from keywords in the question, using the same components and the same validator. With a key (live mode) the model chooses the layout.
 
 All data in the demo is demo fixture data and is labelled DEMO DATA on screen. Not trade advice.
 
@@ -22,9 +24,9 @@ All data in the demo is demo fixture data and is labelled DEMO DATA on screen. N
 2. Click "Is BTC leverage crowded?". A different screen: the BTC perp panel, a crowded-longs alert and a warning note.
 3. Click "Profile this wallet". The demo wallet profile and the CLI command behind it.
 
-Say: "Same data, three different screens. OpenUI chose the layout; every number comes from Sentinel's code."
+Say: "Same data, three different screens, all rendered by OpenUI. Every number comes from Sentinel's code." If recording in live mode, add: "the model chose these layouts". In replay mode, add: "this replay layout is built in code".
 
-**45–55 s.** Point at the DEMO DATA banner and the "Replay layout" label. Open "View OpenUI Lang" to show the program holds only ids, no numbers. Click "Open the Alpha Briefing tab": it only switches tabs. "The model cannot trade, swap or change a figure."
+**45–55 s.** Point at the DEMO DATA banner and the "Replay layout" label. Open "View OpenUI Lang" to show the program holds only ids, no numbers. On the wallet screen, click "Open the Wallet Roaster tab": it only switches tabs, it does not run anything. "The model cannot trade, swap or change a figure."
 
 **55–60 s.** "github.com/gnanam1990/nansen-sentinel. OpenUI does the layout; the code does the numbers."
 

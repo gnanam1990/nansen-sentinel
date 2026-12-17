@@ -7,6 +7,22 @@ import { MAX_PROGRAM_CHARS } from '../src/openui/program.js'
  */
 
 const MAX_STREAM_CHARS = MAX_PROGRAM_CHARS * 2
+/** Raw bytes allowed from the provider, framing included, so a line with no newline cannot grow forever. */
+const MAX_STREAM_BYTES = MAX_STREAM_CHARS * 8
+
+/** The key goes only over HTTPS, or over plain HTTP to a model running on this machine. */
+function assertSafeEndpoint(baseUrl) {
+  let url
+  try {
+    url = new URL(baseUrl)
+  } catch {
+    throw new ProviderError('model base URL is not a valid URL')
+  }
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
+    throw new ProviderError('model base URL must use https')
+  }
+}
 
 export class ProviderError extends Error {}
 
@@ -23,6 +39,7 @@ function deltaOf(line) {
 }
 
 export async function* streamCompletion(o, system, user) {
+  assertSafeEndpoint(o.baseUrl)
   const timeout = AbortSignal.timeout(o.timeoutMs)
   const res = await o.fetch(`${o.baseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
@@ -45,10 +62,13 @@ export async function* streamCompletion(o, system, user) {
   const decoder = new TextDecoder()
   let buffer = ''
   let total = 0
+  let received = 0
   let finished = false
   try {
     for (;;) {
       const { done, value } = await reader.read()
+      received += value?.byteLength ?? 0
+      if (received > MAX_STREAM_BYTES) throw new ProviderError('provider response too large')
       buffer += decoder.decode(value, { stream: !done })
       const lines = buffer.split('\n')
       buffer = done ? '' : (lines.pop() ?? '')

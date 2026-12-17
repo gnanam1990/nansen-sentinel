@@ -95,6 +95,31 @@ describe('POST /api/ask', () => {
     expect(done).toMatchObject({ mode: 'replay', fallback: 'provider_unavailable', intent: 'brief' })
   })
 
+  it('never sends the key to a plain http endpoint off this machine', async () => {
+    const calls = []
+    const env = { ...LIVE_ENV, MODEL_BASE_URL: 'http://models.example.com/v1' }
+    const base = await start({ env, fetch: fakeProvider('x', calls), delayMs: 0 })
+    const done = (await ask(base, 'Morning brief')).events.at(-1).data
+    expect(done).toMatchObject({ mode: 'replay', fallback: 'provider_unavailable' })
+    expect(calls).toHaveLength(0)
+  })
+
+  it('falls back when the provider streams a huge line with no newline', async () => {
+    // An endless line: only a received-bytes bound can stop it before the long model timeout.
+    const flood = async () =>
+      new Response(
+        new ReadableStream({
+          pull(controller) {
+            controller.enqueue(new TextEncoder().encode('x'.repeat(4096)))
+          },
+        }),
+        { status: 200 },
+      )
+    const base = await start({ env: { ...LIVE_ENV, MODEL_TIMEOUT_MS: '60000' }, fetch: flood, delayMs: 0 })
+    const done = (await ask(base, 'Morning brief')).events.at(-1).data
+    expect(done).toMatchObject({ mode: 'replay', fallback: 'provider_unavailable' })
+  }, 5000)
+
   it('needs ASK_MODE=live before it spends a key', async () => {
     const calls = []
     const base = await start({ env: { THESYS_API_KEY: 'k', MODEL_NAME: 'm' }, fetch: fakeProvider('x', calls), delayMs: 0 })

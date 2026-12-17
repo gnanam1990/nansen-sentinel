@@ -129,8 +129,15 @@ describe('model input', () => {
     ['sub-name', 'Profile foo.base.eth please', 'foo.'],
     ['sol name', 'Profile toly.sol please', 'toly'],
     ['unicode name', 'Profile café.eth please', 'café'],
+    ['decomposed name', 'Profile cafe\u0301.eth please', 'cafe'],
+    ['emoji name', 'Profile 🚀.eth please', '🚀'],
+    ['name before Japanese', 'toly.solのウォレット', 'toly'],
   ])('scrubs %s', (_kind, q, leak) => {
     expect(scrubQuestion(q)).not.toContain(leak)
+  })
+
+  it('keeps the plain demo questions readable', () => {
+    expect(scrubQuestion('Morning brief for ETH, SOL and Base')).toBe('Morning brief for ETH, SOL and Base')
   })
 
   it('sends references only, never amounts or the wallet address', () => {
