@@ -12,6 +12,7 @@ const FALLBACK_LABEL = {
   provider_unavailable: 'model unavailable',
   invalid_output: 'model output rejected',
   live_cap_reached: 'daily model limit reached',
+  live_local_only: 'live mode is for this computer only',
 }
 
 /** Strips a code fence the model may open with, so the streaming preview can still parse. */

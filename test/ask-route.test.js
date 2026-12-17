@@ -1,6 +1,6 @@
 import express from 'express'
 import { afterEach, describe, expect, it } from 'vitest'
-import { mountAsk } from '../server/ask.js'
+import { isLoopback, mountAsk } from '../server/ask.js'
 
 const servers = []
 afterEach(() => servers.splice(0).forEach((s) => s.close()))
@@ -130,6 +130,20 @@ describe('POST /api/ask', () => {
     const second = events.at(-1).data
     expect(second).toMatchObject({ mode: 'replay', fallback: 'live_cap_reached' })
     expect(calls).toHaveLength(1)
+  })
+
+  it('treats only loopback clients as local', () => {
+    expect(['127.0.0.1', '::1', '::ffff:127.0.0.1'].every(isLoopback)).toBe(true)
+    expect(['192.168.1.20', '::ffff:10.0.0.5', '', undefined].some(isLoopback)).toBe(false)
+  })
+
+  it('serves the code-built screen, not the model, to a client from the network', async () => {
+    const calls = []
+    const base = await start({ env: LIVE_ENV, fetch: fakeProvider('x', calls), delayMs: 0, isLocal: () => false })
+    const { res, events } = await ask(base, 'Is BTC leverage crowded?')
+    expect(res.headers.get('x-mode')).toBe('replay')
+    expect(events.at(-1).data).toMatchObject({ mode: 'replay', fallback: 'live_local_only' })
+    expect(calls).toHaveLength(0)
   })
 
   it('rate limits each client', async () => {

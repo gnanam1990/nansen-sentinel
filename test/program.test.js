@@ -128,6 +128,7 @@ describe('model input', () => {
     ['bare hex key', 'my key is 4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318', '4c0883a6'],
     ['sub-name', 'Profile foo.base.eth please', 'foo.'],
     ['sol name', 'Profile toly.sol please', 'toly'],
+    ['unicode name', 'Profile café.eth please', 'café'],
   ])('scrubs %s', (_kind, q, leak) => {
     expect(scrubQuestion(q)).not.toContain(leak)
   })

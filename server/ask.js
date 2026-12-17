@@ -44,6 +44,11 @@ function rateLimiter(perMinute) {
   }
 }
 
+/** True for a client on this machine (the Vite proxy, curl). Live mode serves only these. */
+export function isLoopback(address) {
+  return typeof address === 'string' && /^(127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+)$/.test(address)
+}
+
 /** A global cap on live model calls per day, so an open tab or a loop cannot run up the bill. */
 function dailyCap(max) {
   let windowStart = Date.now()
@@ -123,6 +128,8 @@ export function mountAsk(app, options = {}) {
   const delayMs = options.delayMs ?? DEFAULT_DELAY_MS
   const allow = rateLimiter(options.perMinute ?? DEFAULT_PER_MINUTE)
   const liveBudget = dailyCap(cfg.liveDailyCap)
+  // The server listens on every interface, so a key-spending call is kept to clients on this machine.
+  const isLocal = options.isLocal ?? ((req) => isLoopback(req.socket.remoteAddress))
 
   app.post('/api/ask', async (req, res) => {
     // The app allows every origin for its other routes; this one can spend a model key, so it does not.
@@ -137,7 +144,8 @@ export function mountAsk(app, options = {}) {
     const intent = classifyIntent(question)
     const digest = digestOf(facts)
     // Live only when configured and inside today's budget; otherwise the code-built screen, labelled.
-    const useLive = cfg.live && liveBudget()
+    const local = isLocal(req)
+    const useLive = cfg.live && local && liveBudget()
     const mode = useLive ? 'live' : 'replay'
 
     res.status(200)
@@ -158,7 +166,7 @@ export function mountAsk(app, options = {}) {
         done = await streamLive(res, cfg, fetchImpl, question, intent, facts, upstream.signal)
       } else {
         done = { mode: 'replay', intent, program: replayProgram(intent, facts, question) }
-        if (cfg.live) done.fallback = 'live_cap_reached'
+        if (cfg.live) done.fallback = local ? 'live_cap_reached' : 'live_local_only'
         await streamReplay(res, done.program, delayMs, gone)
       }
       if (!gone()) sse(res, 'done', done)

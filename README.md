@@ -152,6 +152,7 @@ MODEL_NAME=your_model_name
 
 Live mode needs `ASK_MODE=live` as well as the key, so a stray key never spends money. Two more settings protect the key:
 - `ASK_LIVE_DAILY_CAP` (default 200): after this many model calls in a day the route serves the code-built screen, labelled "daily model limit reached".
+- Live mode answers only clients on the same computer (loopback). Anyone else on the network gets the code-built screen, labelled "live mode is for this computer only".
 - `ASK_ALLOWED_ORIGINS` (default `http://localhost:5173,http://127.0.0.1:5173`): browser pages from any other site get 403 on `/api/ask`, even though the app's other routes allow every origin.
 
 **Guardrails**
