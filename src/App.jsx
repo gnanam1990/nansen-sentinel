@@ -7,6 +7,7 @@ import AgentArena from './components/AgentArena'
 import AlphaBriefing from './components/AlphaBriefing'
 import AlertsPanel from './components/AlertsPanel'
 import CLIFeed from './components/CLIFeed'
+import OpenUIReport from './components/OpenUIReport'
 import KeysModal from './components/KeysModal'
 import { useCliLog } from './hooks/useCliLog'
 import { useAgent } from './hooks/useAgent'
@@ -18,6 +19,7 @@ const TABS = [
   { id: 'wallet',   label: 'WALLET ROASTER', icon: '◇' },
   { id: 'arena',    label: 'AGENT ARENA',    icon: '⚔' },
   { id: 'briefing', label: 'ALPHA BRIEFING', icon: '✎' },
+  { id: 'openui',   label: 'OPENUI REPORT',  icon: '▦' },
   { id: 'alerts',   label: 'ALERTS',         icon: '⚠', badge: true },
   { id: 'cli',      label: 'CLI FEED',       icon: '>_' },
 ]
@@ -128,6 +130,7 @@ export default function App() {
           {tab === 'wallet'   && <WalletRoaster nansenKey={keys.nansen} anthropicKey={effectiveAiKey} addLog={addLog} demoMode={keys.demoMode} onStalker={handleStalker} />}
           {tab === 'arena'    && <AgentArena nansenKey={keys.nansen} anthropicKey={effectiveAiKey} addLog={addLog} demoMode={keys.demoMode} />}
           {tab === 'briefing' && <AlphaBriefing nansenKey={keys.nansen} anthropicKey={effectiveAiKey} addLog={addLog} demoMode={keys.demoMode} />}
+          {tab === 'openui'   && <OpenUIReport onNavigate={setTab} />}
           {tab === 'alerts'   && <AlertsPanel alerts={agent.alerts} onSimulate={handleSimulateAlert} />}
           {tab === 'cli'      && <CLIFeed logs={logs} callCount={callCount} onClear={clearLogs} />}
         </main>

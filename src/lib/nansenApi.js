@@ -154,7 +154,7 @@ function addrSeed(addr) {
   return (Math.abs(h) % 1000) / 1000  // 0.0 - 0.999
 }
 
-function getMockData(command, params) {
+export function getMockData(command, params) {
   const chain = params.chain || 'ethereum'
   const s = addrSeed(params.address)  // wallet-specific seed
   const mocks = {

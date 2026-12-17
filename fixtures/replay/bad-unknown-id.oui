@@ -1,0 +1,2 @@
+root = Report("Doge leverage", [perps])
+perps = PerpPanel(["perp-DOGE"])

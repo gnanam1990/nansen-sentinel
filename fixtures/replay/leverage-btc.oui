@@ -1,0 +1,4 @@
+root = Report("BTC longs look crowded in the demo data", [perps, alert, note])
+perps = PerpPanel(["perp-BTC"], @OpenTab("briefing"))
+alert = AlertCard("alert-crowded-BTC")
+note = Note("Crowded longs can unwind fast. Read this as context, not trade advice.", "warn")
