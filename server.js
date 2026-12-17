@@ -5,6 +5,7 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import { mountAsk } from './server/ask.js'
 
 const app = express()
 const PORT = 3001
@@ -12,6 +13,9 @@ const NANSEN_BASE = 'https://api.nansen.ai/api/v1'
 
 app.use(cors())
 app.use(express.json())
+
+// OPENUI REPORT tab: read-only, demo fixtures only (see server/ask.js)
+mountAsk(app)
 
 // ── NANSEN REST API v1 PROXY ──────────────────────────────────────────────
 

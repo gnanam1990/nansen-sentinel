@@ -119,6 +119,66 @@ Done. Your app is live at `https://your-project.vercel.app`.
 
 ---
 
+## OpenUI Report (Burn The Chat)
+
+The **OPENUI REPORT** tab answers a question with a screen instead of a chat reply.
+
+**What OpenUI does here**
+- Sentinel's existing code computes every fact from the built-in demo fixtures (`getMockData` in `src/lib/nansenApi.js`): smart money net flow, the token screener, perp positioning and a demo wallet profile. Code also raises the alerts (crowded longs, smart money outflow).
+- The ask route (`POST /api/ask`, `server/ask.js`) gives the model only references to those facts (ids like `flow-base` or `perp-BTC`), never amounts or wallet addresses.
+- The model only picks and orders OpenUI components: `FlowTile`, `TokenTable`, `PerpPanel`, `WalletProfile`, `AlertCard`, `CliLogLine` and `Note` (spec in `src/openui/spec.js`).
+- The browser renders the program with `<Renderer>`. Each component looks up its numbers from the facts (`src/openui/library.jsx`), so the model cannot change a figure.
+- Different questions give different screens. Try "Morning brief for ETH, SOL and Base", "Is BTC leverage crowded?" and "Profile this wallet".
+
+**Run it (no keys needed)**
+
+```bash
+npm install
+npm run dev        # Vite on http://localhost:5173, API on http://localhost:3001
+```
+
+Open the **OPENUI REPORT** tab and click a demo question. With no model key the route runs in **replay mode**: it streams a program built in code (`src/openui/program.js`) and labels it "Replay layout".
+
+**Live mode (optional, uses a paid model)**
+
+Set these in `.env` (see `.env.example`):
+
+```bash
+ASK_MODE=live
+THESYS_API_KEY=your_thesys_key
+MODEL_NAME=your_model_name
+# MODEL_BASE_URL=https://api.thesys.dev/v1   (default; any OpenAI-compatible endpoint)
+```
+
+Live mode needs `ASK_MODE=live` as well as the key, so a stray key never spends money. Two more settings protect the key:
+- `ASK_LIVE_DAILY_CAP` (default 200): after this many model calls in a day the route serves the code-built screen, labelled "daily model limit reached".
+- Live mode answers only clients on the same computer (loopback). Anyone else on the network gets the code-built screen, labelled "live mode is for this computer only".
+- `ASK_ALLOWED_ORIGINS` (default `http://localhost:5173,http://127.0.0.1:5173`): browser pages from any other site get 403 on `/api/ask`, even though the app's other routes allow every origin.
+
+**Guardrails**
+- **DEMO DATA banner** on the tab, and a "demo fixture" tag on every panel. The report never uses a Nansen key or live Nansen data.
+- **No trade advice.** Model text cannot contain digits or links, and text with trade words (buy, sell, go long, load up, accumulate, stop loss and similar) is rejected. The word filter is best effort, so the prompt also forbids advice and a rejected program falls back to fixed sentences written in code.
+- **No wallet or swap actions.** The only action is `@OpenTab`, which switches to an existing tab (SM Scanner, Wallet Roaster, Alpha Briefing or CLI Feed). Nothing trades, swaps, signs or sends.
+- **Validated before it renders.** `createParser` plus a checker reject unknown components, unknown ids, other actions, queries, mutations, state, and programs over 12,000 characters, 40 nodes or depth 6. A rejected program or a model outage falls back to the code-built screen, labelled with the reason.
+- The question is scrubbed of wallet addresses, hex keys, long ids, name-service names (.eth, .sol and others) and emails, and sent inside `<untrusted>` tags.
+
+**Checks**
+
+```bash
+npm test           # vitest: spec, facts, validator, route and a replay render test
+npm run build
+```
+
+**Limits**
+- All figures are demo fixtures. Several repeat across chains and perps (for example every perp has the same open interest and long share). This demos the screens, not market data.
+- The report profiles one fixed demo wallet from the fixtures. Use the Wallet Roaster tab for any other address.
+- Replay mode picks the screen by keywords in the question. Only live mode can choose freely.
+- Live mode is tested against a fake model stream only. It has not been run against a real Thesys model.
+- The route has a simple per-client rate limit and no login; it only reads demo fixtures.
+- There is no `api/ask.js` for Vercel yet; the route runs on the Express server (`npm run dev`).
+
+---
+
 ## Full CLI Call Inventory (25 Documented Calls)
 
 ```bash

@@ -1,0 +1,2 @@
+root = Report("Act now", [wallet])
+wallet = WalletProfile("wallet-demo", @Swap("wallet-demo"))
